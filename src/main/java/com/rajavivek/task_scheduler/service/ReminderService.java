@@ -24,7 +24,7 @@ public class ReminderService {
         List<Task> tasks = taskRepo.findByCompletedFalseAndDueDate(tomorrow);
 
         tasks.forEach(task ->
-            emailService.sendReminder(task.getEmail(), task.getTaskName(), task.getDueDate())
+            emailService.sendReminder(task.getUser().getEmail(), task.getTaskName(), task.getDueDate())
         );
     }
 }

@@ -1,10 +1,11 @@
 package com.rajavivek.task_scheduler.entity;
 
 import java.time.LocalDate;
-import java.util.Date;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,7 +27,10 @@ public class Task {
 	private String taskName;
 	private LocalDate dueDate;
 	private boolean completed;
-	private String email;
+
+	@ManyToOne
+	@JoinColumn(name = "user_email", referencedColumnName = "email")
+	private User user;
 	
 
 }

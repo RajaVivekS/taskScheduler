@@ -1,9 +1,14 @@
 package com.rajavivek.task_scheduler.entity;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,5 +32,12 @@ public class User {
 	@Id
 	public String email;
 	public String password;
-	public Date birthdate;
+	@DateTimeFormat(pattern = "yyyy-MM-dd")
+	public LocalDate birthdate;
+	
+	
+	
+	@OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<Task> tasks;
+
 }

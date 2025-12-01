@@ -6,4 +6,6 @@ import com.rajavivek.task_scheduler.entity.User;
 
 public interface UserRepository extends JpaRepository<User, String> {
 
+	boolean findByPassword(String password);
+
 }

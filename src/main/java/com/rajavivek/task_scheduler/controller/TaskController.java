@@ -11,13 +11,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import com.rajavivek.task_scheduler.entity.Task;
 import com.rajavivek.task_scheduler.entity.User;
 import com.rajavivek.task_scheduler.service.LoginService;
 import com.rajavivek.task_scheduler.service.TaskService;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class TaskController {
@@ -39,15 +40,27 @@ public class TaskController {
 	}
 
 	@PostMapping("/login")
-	public String login(@RequestParam String email, @RequestParam String password, ModelMap map) {
+	public String login(@RequestParam String email, @RequestParam String password, ModelMap map, HttpSession session) {
 		boolean validateLogin = loginService.validateLogin(email, password);
 		if (validateLogin) {
 			map.put("username", email);
-			return "home";
+			session.setAttribute("email", email);
+			return "redirect:/home";
 		} else {
 			return "redirect:/login";
 		}
 	}
+	
+	@GetMapping("/home")
+	public String showHome(HttpSession session, ModelMap map) {
+	    String loggedEmail = (String) session.getAttribute("email");
+	    if (loggedEmail == null) {
+	        return "redirect:/login";
+	    }
+	    map.put("username", loggedEmail);
+	    return "home";
+	}
+
 
 	@GetMapping("/signup")
 	public String showsignup() {
@@ -55,14 +68,16 @@ public class TaskController {
 	}
 
 	@PostMapping("/signup")
-	public String signup(@RequestBody User user) {
+	public String signup(@ModelAttribute User user) {
 		loginService.signup(user);
 		return "redirect:/login";
 	}
 
 	@GetMapping("task-list")
-	public String showTaskList(ModelMap map) {
-		List<Task> allTasks = taskService.getAllTasks();
+	public String showTaskList(HttpSession session, ModelMap map) {
+		String loggedEmail = (String) session.getAttribute("email");
+		System.out.println(loggedEmail);
+		List<Task> allTasks = taskService.getAllTasks(loggedEmail);
 		map.put("allTasks", allTasks);
 		return "tasks";
 
@@ -74,23 +89,26 @@ public class TaskController {
 	}
 
 	@PostMapping("/create-task")
-	public String createTask(@ModelAttribute Task task) {
+	public String createTask(HttpSession session, @ModelAttribute Task task) {
+		String loggedEmail = (String) session.getAttribute("email");
 		task.setCompleted(false);
-		taskService.saveTask(task);
+		taskService.saveTask(loggedEmail, task);
 		return "redirect:/task-list";
 	}
 
 	@PutMapping("/{id}/complete")
-	public String markAsComplete(@PathVariable int id) {
+	public String markAsComplete(HttpSession session, @PathVariable int id) {
+		String loggedEmail = (String) session.getAttribute("email");
 		Task task = taskService.findById(id);
 		task.setCompleted(true);
-		taskService.saveTask(task);
+		taskService.saveTask(loggedEmail, task);
 		return "redirect:/task-list";
 	}
 	
 	@DeleteMapping("/{id}")
-	public String delete(@PathVariable int id) {
-		taskService.deleteById(id);
+	public String delete(HttpSession session, @PathVariable int id) {
+		String loggedEmail = (String) session.getAttribute("email");
+		taskService.deleteById(loggedEmail, id);
 		return "redirect:/task-list";
 	}
 
